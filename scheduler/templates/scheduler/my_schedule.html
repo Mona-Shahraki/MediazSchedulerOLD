@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامه جلسات من</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        .header {
+            background: #1d4ed8;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .logout-button {
+            display: inline-block;
+            color: white;
+            background: #dc2626;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .logout-button:hover {
+            background: #b91c1c;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-box h2 {
+            margin: 0 0 8px;
+            color: #1d4ed8;
+            font-size: 20px;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #4b5563;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th {
+            background: #dbeafe;
+            color: #1e3a8a;
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #bfdbfe;
+        }
+
+        td {
+            padding: 13px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .no-exam {
+            color: #6b7280;
+        }
+
+        .empty-message {
+            padding: 35px;
+            text-align: center;
+            background: white;
+            border-radius: 10px;
+            color: #6b7280;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1>سامانه زمان‌بندی جلسات مشاوره</h1>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="logout-button" type="submit">
+                خروج از حساب
+            </button>
+        </form>
+    </header>
+
+    <main class="container">
+        <section class="info-box">
+            <h2>برنامه جلسات مشاور: {{ counselor.name }}</h2>
+            <p>فهرست جلسات تخصیص‌داده‌شده به شما در جدول زیر نمایش داده شده است.</p>
+        </section>
+
+        {% if appointments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام دانش‌آموز</th>
+                            <th>اتاق</th>
+                            <th>شروع جلسه</th>
+                            <th>پایان جلسه</th>
+                            <th>شروع آزمون</th>
+                            <th>پایان آزمون</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ appointment.student_name }}</td>
+                                <td>{{ appointment.room_name }}</td>
+                                <td>{{ appointment.start_time|time:"H:i" }}</td>
+                                <td>{{ appointment.end_time|time:"H:i" }}</td>
+
+                                {% if appointment.exam_start_time %}
+                                    <td>{{ appointment.exam_start_time|time:"H:i" }}</td>
+                                    <td>{{ appointment.exam_end_time|time:"H:i" }}</td>
+                                {% else %}
+                                    <td class="no-exam">ندارد</td>
+                                    <td class="no-exam">ندارد</td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-message">
+                هنوز جلسه‌ای برای شما ثبت نشده است.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

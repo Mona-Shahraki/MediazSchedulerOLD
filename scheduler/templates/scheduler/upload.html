@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آپلود فایل‌های زمان‌بندی</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f4f6;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .title-box h1 {
+            margin: 0 0 8px;
+            color: #1d4ed8;
+            font-size: 28px;
+        }
+
+        .title-box p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            border: none;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #ffffff;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #b91c1c;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+            padding: 28px;
+        }
+
+        .info-box {
+            margin-bottom: 24px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .error-box {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .error-box ul {
+            margin: 8px 0 0;
+            padding-right: 20px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 20px;
+            color: #111827;
+        }
+
+        /* Drag & Drop */
+        .file-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .drop-zone {
+            min-height: 210px;
+            border: 2px dashed #94a3b8;
+            border-radius: 14px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            outline: none;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .drop-zone.file-selected {
+            border-color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .drop-zone-content h3 {
+            margin: 8px 0;
+            color: #1e293b;
+            font-size: 17px;
+        }
+
+        .drop-zone-content p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 8px 0 14px;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+        }
+
+        .selected-file {
+            display: block;
+            color: #334155;
+            font-size: 13px;
+            font-weight: bold;
+            word-break: break-word;
+            line-height: 1.7;
+        }
+
+        .drop-zone.file-selected .selected-file {
+            color: #15803d;
+        }
+
+        .submit-button {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            padding: 14px;
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            background: #1d4ed8;
+        }
+
+        .hint-list {
+            margin: 20px 0 0;
+            padding-right: 20px;
+            color: #374151;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .hint-list code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                margin-top: 24px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logout-button {
+                width: 100%;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <div class="topbar">
+            <div class="title-box">
+                <h1>بارگذاری فایل‌های زمان‌بندی</h1>
+                <p>منشی از این صفحه فایل‌های روزانه را بارگذاری و برنامه را تولید می‌کند.</p>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    خروج از حساب
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <p class="info-box">
+                سه فایل Excel مربوط به اتاق‌ها، مشاوران و دانش‌آموزان را انتخاب کنید.
+                می‌توانید روی هر کادر کلیک کنید یا فایل را بکشید و داخل کادر رها کنید.
+            </p>
+
+            {% if form.errors %}
+                <div class="error-box">
+                    <strong>خطاهای فرم:</strong>
+                    <ul>
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if errors %}
+                <div class="error-box">
+                    <strong>خطاهای پردازش فایل:</strong>
+                    <ul>
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <h2 class="section-title">فرم آپلود</h2>
+
+            <form method="post" enctype="multipart/form-data" id="upload-form">
+                {% csrf_token %}
+
+                <div class="file-upload-grid">
+
+                    <!-- فایل اتاق‌ها -->
+                    <div class="drop-zone" data-input-id="id_rooms_file" tabindex="0">
+                        <input
+                            type="file"
+                            name="rooms_file"
+                            id="id_rooms_file"
+                            accept=".xlsx,.xls"
+                            required
+                            hidden
+                        >
+
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">🏢</div>
+                            <h3>فایل اتاق‌ها</h3>
+                            <p>فایل Excel را اینجا رها کنید یا کلیک کنید.</p>
+                            <span class="selected-file">فایلی انتخاب نشده است</span>
+                        </div>
+                    </div>
+
+                    <!-- فایل مشاوران -->
+                    <div class="drop-zone" data-input-id="id_counselors_file" tabindex="0">
+                        <input
+                            type="file"
+                            name="counselors_file"
+                            id="id_counselors_file"
+                            accept=".xlsx,.xls"
+                            required
+                            hidden
+                        >
+
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">👨‍🏫</div>
+                            <h3>فایل مشاوران</h3>
+                            <p>فایل Excel را اینجا رها کنید یا کلیک کنید.</p>
+                            <span class="selected-file">فایلی انتخاب نشده است</span>
+                        </div>
+                    </div>
+
+                    <!-- فایل دانش‌آموزان -->
+                    <div class="drop-zone" data-input-id="id_students_file" tabindex="0">
+                        <input
+                            type="file"
+                            name="students_file"
+                            id="id_students_file"
+                            accept=".xlsx,.xls"
+                            required
+                            hidden
+                        >
+
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">👩‍🎓</div>
+                            <h3>فایل دانش‌آموزان</h3>
+                            <p>فایل Excel را اینجا رها کنید یا کلیک کنید.</p>
+                            <span class="selected-file">فایلی انتخاب نشده است</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-button">
+                    تولید برنامه و دریافت فایل ZIP
+                </button>
+            </form>
+
+            <ul class="hint-list">
+                <li>
+                    ستون‌های فایل اتاق‌ها:
+                    <code>id_room</code>،
+                    <code>room_name</code> و
+                    <code>is_available</code>.
+                </li>
+                <li>
+                    برای اتاق قابل استفاده، در ستون
+                    <code>is_available</code>
+                    مقدار <code>True</code> یا <code>1</code> وارد کنید.
+                </li>
+                <li>
+                    برای اتاق در تعمیر یا غیرقابل‌استفاده، مقدار
+                    <code>False</code> یا <code>0</code> وارد کنید.
+                </li>
+                <li>
+                    شناسه مشاور در فایل‌ها باید با شناسه واقعی مشاور در دیتابیس یکی باشد.
+                </li>
+                <li>
+                    اگر <code>exam_duration</code> برابر <code>0</code> باشد، دانش‌آموز آزمون ندارد.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll(".drop-zone").forEach((dropZone) => {
+            const inputId = dropZone.dataset.inputId;
+            const input = document.getElementById(inputId);
+            const fileNameElement = dropZone.querySelector(".selected-file");
+
+            function updateSelectedFile() {
+                if (input.files && input.files.length > 0) {
+                    const file = input.files[0];
+
+                    fileNameElement.textContent = `✓ ${file.name}`;
+                    dropZone.classList.add("file-selected");
+                } else {
+                    fileNameElement.textContent = "فایلی انتخاب نشده است";
+                    dropZone.classList.remove("file-selected");
+                }
+            }
+
+            function openFileSelector() {
+                input.click();
+            }
+
+            dropZone.addEventListener("click", openFileSelector);
+
+            dropZone.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openFileSelector();
+                }
+            });
+
+            input.addEventListener("change", updateSelectedFile);
+
+            ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+                dropZone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                });
+            });
+
+            dropZone.addEventListener("dragenter", () => {
+                dropZone.classList.add("drag-over");
+            });
+
+            dropZone.addEventListener("dragover", () => {
+                dropZone.classList.add("drag-over");
+            });
+
+            dropZone.addEventListener("dragleave", () => {
+                dropZone.classList.remove("drag-over");
+            });
+
+            dropZone.addEventListener("drop", (event) => {
+                dropZone.classList.remove("drag-over");
+
+                const files = event.dataTransfer.files;
+
+                if (files.length !== 1) {
+                    alert("برای هر بخش فقط یک فایل Excel انتخاب کنید.");
+                    return;
+                }
+
+                const file = files[0];
+                const validExtensions = [".xlsx", ".xls"];
+                const fileName = file.name.toLowerCase();
+
+                const isExcelFile = validExtensions.some((extension) => {
+                    return fileName.endsWith(extension);
+                });
+
+                if (!isExcelFile) {
+                    alert("فقط فایل‌های Excel با پسوند .xlsx یا .xls مجاز هستند.");
+                    return;
+                }
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+
+                updateSelectedFile();
+            });
+        });
+    </script>
+</body>
+</html>
